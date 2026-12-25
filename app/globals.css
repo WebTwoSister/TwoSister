@@ -13,6 +13,8 @@ body {
   margin: 0;
   box-sizing: border-box;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  overflow-x: clip;
   font-family: var(--font-bubblegum);
   /* font-family: var(--font-baloo); */
 }

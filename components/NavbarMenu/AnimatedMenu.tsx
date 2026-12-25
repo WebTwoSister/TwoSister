@@ -1,29 +1,46 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CgMenuRight } from "react-icons/cg";
 import { IoClose } from "react-icons/io5";
-// Import menu items
+
 import { navbarLinks } from "@/app/config";
-// Import Appointment button
 import AppointmentButton from "../Appoinment_button";
 
 export const AnimatedMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const toggleMenu = () => setIsOpen(!isOpen);
+
+  const toggleMenu = () => setIsOpen((prev) => !prev);
+
+  // Prevent body scrolling when menu is open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+    };
+  }, [isOpen]);
 
   return (
     <div id="mobile-menu" className="relative">
-      {/* OPEN BUTTON */}
+      {/* OPEN BUTTON \*/}
       <button
         onClick={toggleMenu}
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
-        aria-controls="mobile-menu"
-        className={`${
-          isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
+        aria-controls="mobile-menu-overlay"
+        className={`transition-opacity ${isOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >
         <CgMenuRight size={32} />
       </button>
@@ -32,20 +49,23 @@ export const AnimatedMenu = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id="mobile-menu-overlay"
             key="menu"
-            initial={{ clipPath: "circle(0% at 80% 10%)" }}
-            animate={{ clipPath: "circle(150vw at 80% 10%)" }}
-            exit={{ clipPath: "circle(0% at 80% 10%)" }}
+            initial={{ clipPath: "circle(0px at 85% 5%)" }}
+            animate={{ clipPath: "circle(200vmax at 85% 5%)" }}
+            exit={{ clipPath: "circle(0px at 85% 5%)" }}
             transition={{ duration: 0.7, ease: "easeInOut" }}
             className="
-              fixed top-0 right-0 w-full sm:w-[50%] sm:rounded-bl-full h-screen
-              bg-[linear-gradient(45deg,#ffffff_0%,#ffffff_30%,#F88944_100%,#F88944_100%)]
-              shadow-xl flex flex-col items-center z-50
-            "
+  fixed inset-0 w-full h-dvh
+  bg-[linear-gradient(45deg,#ffffff_0%,#ffffff_30%,#F88944_100%)]
+  flex flex-col items-center z-50
+  overflow-y-auto overflow-x-hidden overscroll-contain
+"
           >
             {/* CLOSE BUTTON */}
             <motion.button
               onClick={toggleMenu}
+              aria-label="Close menu"
               initial={{ opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.5 }}
@@ -71,7 +91,7 @@ export const AnimatedMenu = () => {
                 >
                   <a
                     href={item.href}
-                    onClick={toggleMenu}
+                    onClick={() => setIsOpen(false)}
                     className="block w-full"
                   >
                     {item.label}
@@ -79,16 +99,16 @@ export const AnimatedMenu = () => {
                 </motion.li>
               ))}
             </ul>
-            {/* Appointment button */}
-            <motion.span
+
+            {/* APPOINTMENT BUTTON */}
+            <motion.div
               initial={{ opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.5 }}
               transition={{ delay: 1, duration: 0.3 }}
-              onClick={toggleMenu}
             >
               <AppointmentButton />
-            </motion.span>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
